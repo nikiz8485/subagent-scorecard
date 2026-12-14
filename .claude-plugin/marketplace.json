@@ -1,0 +1,11 @@
+{
+  "name": "subagent-scorecard",
+  "owner": { "name": "nikiz8485" },
+  "plugins": [
+    {
+      "name": "subagent-scorecard",
+      "source": "./",
+      "description": "Grade subagent runs and pick the cheapest model that is good enough for each kind of task."
+    }
+  ]
+}

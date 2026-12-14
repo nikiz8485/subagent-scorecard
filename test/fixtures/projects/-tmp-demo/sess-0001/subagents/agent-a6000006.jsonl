@@ -1,0 +1,2 @@
+{"cwd":"/tmp/demo","sessionId":"sess-0001","agentId":"a6000006","type":"user","timestamp":"2026-12-10T10:25:00.000Z","message":{"role":"user","content":"Research options for rate limiting."}}
+{"cwd":"/tmp/demo","sessionId":"sess-0001","agentId":"a6000006","type":"assistant","timestamp":"2026-12-10T10:26:30.000Z","message":{"id":"msg_1","role":"assistant","model":"claude-opus-5-5","usage":{"input_tokens":200,"cache_creation_input_tokens":0,"cache_read_input_tokens":6000,"output_tokens":900},"content":[{"type":"text","text":"Report."}]}}
