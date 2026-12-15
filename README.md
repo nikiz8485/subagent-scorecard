@@ -25,6 +25,7 @@ Commands:
 - `show <id>`
 - `grade <id> <A|B|C|D> [note...] [--category <c>]`
 - `report [--since ...] [--project ...] [--min-samples 3] [--json]`
+- `hook [--no-brief] [--no-model]` (reads PreToolUse JSON on stdin, see below)
 
 Any unique prefix of an id works. `--root <dir>` and `--grades <file>` override the defaults. Exit codes: 0 ok, 1 error, 2 usage error.
 
@@ -64,6 +65,24 @@ This is the output of the CLI run against the fixtures in `test/fixtures` (six s
       model      runs  avg grade   A/B  median time  median in  median out
       haiku-5-5     1  3.0 (B)    100%          45s        460         300
       Recommendation: claude-haiku-5-5 (1 graded, avg 3.0 (B))
+
+## Hook: advice before a subagent starts
+
+The plugin registers a PreToolUse hook for the Agent and Task tools (`hooks/hooks.json`, 5 second timeout). Before Claude Code starts a subagent it adds advice as context. It never blocks the call and exits 0 on any error or unreadable input. It reads only the grades file, no transcripts.
+
+Two independent checks:
+
+- Brief check: warns when the prompt names no file or path, names no way to verify (test, build, lint, run, check and similar), asks for no report format, or is shorter than 200 characters. English and German keywords. Agents whose `subagent_type` matches explore, search or guide are skipped.
+- Model hint: categorizes the prompt like `report` does. If the grades recommend a model for that category and the chosen `model` is more expensive (haiku < sonnet < opus < fable), it suggests the cheaper one. If no model is set, it says the subagent inherits the session model and only hints.
+
+Example, run by hand with a sample input and a grades file that holds three A grades for haiku in `research`:
+
+    $ echo '{"tool_name":"Agent","tool_input":{"description":"Research caching","prompt":"Research caching libraries for the API and tell me which is best.","model":"opus"}}' | subagent-scorecard hook
+    {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"subagent-scorecard:\n- The brief names no concrete file or path.\n- The brief names no way to verify the result (tests, build, lint, run).\n- The brief asks for no report format.\n- The brief is very short (65 chars); subagents start without your context.\n- You chose opus. For research tasks, haiku earned 4.0 (A) in 3 graded runs; consider model: haiku."}}
+
+Options: `SUBAGENT_SCORECARD_HOOK=off` silences it; `hook --no-brief` and `hook --no-model` disable one check. Outside the plugin, add the same command to a PreToolUse hook in your settings.
+
+Limits: both checks are keyword heuristics and can be wrong (a path in prose, a verification step described in other words, a misjudged category). The advice is a hint only: the subagent still starts with the original brief, so the advice mainly improves the next delegation. Model hints need a grades file with a qualifying recommendation (see `report`); without grades only the brief check runs.
 
 ## How grading works
 

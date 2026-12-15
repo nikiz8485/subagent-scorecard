@@ -1,11 +1,11 @@
 {
   "name": "subagent-scorecard",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Grade Claude Code subagent runs and find the cheapest model that is good enough for each kind of task.",
   "type": "module",
   "bin": { "subagent-scorecard": "bin/subagent-scorecard.js" },
   "engines": { "node": ">=20" },
-  "files": ["bin", "src", "skills", ".claude-plugin", "README.md", "CHANGELOG.md", "LICENSE"],
+  "files": ["bin", "src", "skills", "hooks", ".claude-plugin", "README.md", "CHANGELOG.md", "LICENSE"],
   "scripts": { "test": "node --test" },
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/nikiz8485/subagent-scorecard.git" },

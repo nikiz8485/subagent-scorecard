@@ -1,0 +1,17 @@
+{
+  "description": "Advise on the brief and model choice before a subagent starts",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/subagent-scorecard.js\" hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

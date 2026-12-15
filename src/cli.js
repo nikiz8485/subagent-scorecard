@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { defaultRoot, readRuns } from './transcripts.js';
 import { gradesPath, readGrades, appendGrade, GRADES } from './grades.js';
 import { CATEGORIES } from './categorize.js';
+import { runHook } from './hook.js';
 import { buildReport, recommendationText, formatAvg } from './report.js';
 
 const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -16,6 +17,7 @@ Usage:
   subagent-scorecard show <id>
   subagent-scorecard grade <id> <A|B|C|D> [note...] [--category <c>]
   subagent-scorecard report [--since ...] [--project ...] [--min-samples 3] [--json]
+  subagent-scorecard hook [--no-brief] [--no-model]   (PreToolUse hook, JSON on stdin)
 
 Global options:
   --root <dir>     transcript root (default: $CLAUDE_CONFIG_DIR/projects or ~/.claude/projects)
@@ -27,7 +29,7 @@ Exit codes: 0 ok, 1 error, 2 usage error.
 `;
 
 const VALUE_FLAGS = ['root', 'grades', 'since', 'project', 'category', 'min-samples'];
-const BOOL_FLAGS = ['ungraded', 'json', 'help', 'version'];
+const BOOL_FLAGS = ['ungraded', 'json', 'help', 'version', 'no-brief', 'no-model'];
 
 function parseArgs(argv) {
   const opts = {};
@@ -98,6 +100,14 @@ export function run(argv, { out, err } = {}) {
   const [cmd, ...rest] = pos;
   if (opts.help || !cmd || cmd === 'help') return out(HELP.trimEnd());
   const gfile = gradesPath(opts.grades);
+
+  if (cmd === 'hook') {
+    let stdin = '';
+    try { stdin = fs.readFileSync(0, 'utf8'); } catch { /* no stdin: stay silent */ }
+    const o = runHook(stdin, { brief: !opts['no-brief'], model: !opts['no-model'], grades: opts.grades });
+    if (o) out(o);
+    return;
+  }
 
   if (cmd === 'list') {
     const grades = readGrades(gfile);
